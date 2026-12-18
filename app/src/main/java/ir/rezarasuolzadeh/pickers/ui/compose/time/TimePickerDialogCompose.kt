@@ -6,25 +6,21 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -34,82 +30,54 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.constraintlayout.compose.ConstraintLayout
-import androidx.constraintlayout.compose.Dimension
-import ir.rezarasuolzadeh.pickers.ui.compose.picker.Picker
 import ir.rezarasuolzadeh.pickers.R
-import ir.rezarasuolzadeh.pickers.utils.extensions.noRippleClickable
+import ir.rezarasuolzadeh.pickers.ui.compose.picker.Picker
 import ir.rezarasuolzadeh.pickers.ui.compose.picker.rememberPickerState
-import ir.rezarasuolzadeh.pickers.ui.theme.DarkBlue
 import ir.rezarasuolzadeh.pickers.ui.theme.Gray
-import ir.rezarasuolzadeh.pickers.ui.theme.LightBlue
 import ir.rezarasuolzadeh.pickers.ui.theme.White
 import ir.rezarasuolzadeh.pickers.utils.enums.TimeOutputType
 import ir.rezarasuolzadeh.pickers.utils.enums.TimeType
+import ir.rezarasuolzadeh.pickers.utils.extensions.noRippleClickable
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 //                                         screen                                                 //
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 
 @Composable
-internal fun TimePickerDialogCompose(
-    title: String?,
-    confirmTitle: String?,
-    cancelTitle: String?,
-    initialHour: Int?,
-    initialMinute: Int?,
-    initialSecond: Int?,
-    initialTimeType: TimeType?,
-    fontFamily: FontFamily?,
-    is12Hour: Boolean,
-    showSeconds: Boolean,
-    titleColor: Color?,
-    hourColor: Color?,
-    minuteColor: Color?,
-    secondColor: Color?,
-    timeTypeColor: Color?,
-    colonColor: Color?,
-    confirmColor: Color?,
-    cancelColor: Color?,
-    dividerColor: Color?,
-    backgroundColor: Color?,
-    backgroundBrush: Brush?,
-    outputType: TimeOutputType?,
-    outputSeparator: Char?,
-    onTimeSelect: (String) -> Unit,
-    onCancel: () -> Unit
+internal fun TimePicker(
+    initialHour: Int? = null,
+    initialMinute: Int? = null,
+    initialSecond: Int? = null,
+    initialTimeType: TimeType? = null,
+    fontFamily: FontFamily? = null,
+    is12Hour: Boolean = false,
+    showSeconds: Boolean = true,
+    hourColor: Color? = null,
+    minuteColor: Color? = null,
+    secondColor: Color? = null,
+    timeTypeColor: Color? = null,
+    colonColor: Color? = null,
+    outputType: TimeOutputType? = null
 ) {
     var timeType by rememberSaveable(initialTimeType) { mutableStateOf(initialTimeType ?: TimeType.AM) }
     val hours = remember(initialHour, is12Hour) { timeOptions(initialHour, if (is12Hour) 12 else 23) }
     val minutes = remember(initialMinute) { timeOptions(initialMinute, 59) }
     val seconds = remember(initialSecond) { timeOptions(initialSecond, 59) }
 
-    TimePickerDialogComposeContent(
-        title = title,
-        confirmTitle = confirmTitle,
-        cancelTitle = cancelTitle,
+    TimePickerContent(
         hours = hours,
         minutes = minutes,
         seconds = seconds,
         fontFamily = fontFamily,
         is12Hour = is12Hour,
         showSeconds = showSeconds,
-        titleColor = titleColor,
         hourColor = hourColor,
         minuteColor = minuteColor,
         secondColor = secondColor,
         timeTypeColor = timeTypeColor,
         colonColor = colonColor,
-        confirmColor = confirmColor,
-        cancelColor = cancelColor,
-        dividerColor = dividerColor,
-        backgroundColor = backgroundColor,
-        backgroundBrush = backgroundBrush,
         outputType = outputType,
-        outputSeparator = outputSeparator,
         timeType = timeType,
-        onTimeSelect = onTimeSelect,
-        onCancel = onCancel,
         onTimeTypeChange = { timeType = it }
     )
 }
@@ -125,83 +93,38 @@ private fun timeOptions(initial: Int?, maximum: Int): List<String> {
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 
 @Composable
-internal fun TimePickerDialogComposeContent(
-    title: String?,
-    confirmTitle: String?,
-    cancelTitle: String?,
+internal fun TimePickerContent(
     hours: List<String>,
     minutes: List<String>,
     seconds: List<String>,
     fontFamily: FontFamily?,
     is12Hour: Boolean,
     showSeconds: Boolean,
-    titleColor: Color?,
     hourColor: Color?,
     minuteColor: Color?,
     secondColor: Color?,
     timeTypeColor: Color?,
     colonColor: Color?,
-    confirmColor: Color?,
-    cancelColor: Color?,
-    dividerColor: Color?,
-    backgroundColor: Color?,
-    backgroundBrush: Brush?,
     outputType: TimeOutputType?,
-    outputSeparator: Char?,
     timeType: TimeType,
-    onTimeSelect: (String) -> Unit,
-    onCancel: () -> Unit,
     onTimeTypeChange: (TimeType) -> Unit
 ) {
     Column(
-        modifier = when {
-            backgroundBrush == null && backgroundColor == null -> {
-                Modifier
-                    .fillMaxWidth()
-                    .clip(shape = RoundedCornerShape(size = 15.dp))
-                    .background(
-                        brush = Brush.verticalGradient(
-                            colors = listOf(
-                                LightBlue,
-                                DarkBlue
-                            )
-                        )
-                    )
-            }
-            backgroundBrush != null && backgroundColor == null -> {
-                Modifier
-                    .fillMaxWidth()
-                    .clip(shape = RoundedCornerShape(size = 15.dp))
-                    .background(brush = backgroundBrush)
-            }
-            backgroundBrush == null && backgroundColor != null -> {
-                Modifier
-                    .fillMaxWidth()
-                    .clip(shape = RoundedCornerShape(size = 15.dp))
-                    .background(color = backgroundColor)
-            }
-            backgroundBrush != null && backgroundColor != null -> {
-                Modifier
-                    .fillMaxWidth()
-                    .clip(shape = RoundedCornerShape(size = 15.dp))
-                    .background(color = backgroundColor)
-            }
-            else -> Modifier
-        }
+        modifier = Modifier.fillMaxWidth()
     ) {
         val hourPickerState = rememberPickerState()
         val minutePickerState = rememberPickerState()
         val secondPickerState = rememberPickerState()
-        Text(
-            modifier = Modifier
-                .padding(top = 18.dp)
-                .fillMaxWidth(),
-            text = title ?: "انتخاب زمان",
-            color = titleColor ?: White,
-            fontFamily = fontFamily ?: FontFamily(Font(resId = R.font.vazir_num)),
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
-        )
+//        Text(
+//            modifier = Modifier
+//                .padding(top = 18.dp)
+//                .fillMaxWidth(),
+//            text = title ?: "انتخاب زمان",
+//            color = titleColor ?: White,
+//            fontFamily = fontFamily ?: FontFamily(Font(resId = R.font.vazir_num)),
+//            fontWeight = FontWeight.Bold,
+//            textAlign = TextAlign.Center
+//        )
         Row(
             modifier = Modifier
                 .fillMaxWidth(),
@@ -352,121 +275,121 @@ internal fun TimePickerDialogComposeContent(
                 }
             }
         }
-        Box(
-            modifier = Modifier
-                .padding(top = 25.dp)
-                .height(height = 0.5.dp)
-                .fillMaxWidth()
-                .background(color = dividerColor ?: White)
-        )
-        ConstraintLayout(
-            modifier = Modifier
-                .height(height = 50.dp)
-                .fillMaxWidth()
-        ) {
-            val (confirm, cancel, divider) = createRefs()
-            Box(
-                modifier = Modifier
-                    .padding(vertical = 10.dp)
-                    .height(height = 50.dp)
-                    .width(width = 0.5.dp)
-                    .background(color = dividerColor ?: White)
-                    .constrainAs(ref = divider) {
-                        start.linkTo(anchor = parent.start)
-                        end.linkTo(anchor = parent.end)
-                        bottom.linkTo(anchor = parent.bottom)
-                        top.linkTo(anchor = parent.top)
-                    }
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .height(height = 50.dp)
-                    .constrainAs(ref = confirm) {
-                        start.linkTo(anchor = parent.start)
-                        end.linkTo(anchor = cancel.start)
-                        width = Dimension.fillToConstraints
-                        bottom.linkTo(anchor = parent.bottom)
-                        top.linkTo(anchor = parent.top)
-                    }
-                    .noRippleClickable {
-                        onCancel()
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                    text = cancelTitle ?: "انصراف",
-                    color = cancelColor ?: White,
-                    fontFamily = fontFamily ?: FontFamily(Font(resId = R.font.vazir_num)),
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(height = 50.dp)
-                    .constrainAs(ref = cancel) {
-                        start.linkTo(anchor = confirm.end)
-                        end.linkTo(anchor = parent.end)
-                        width = Dimension.fillToConstraints
-                        bottom.linkTo(anchor = parent.bottom)
-                        top.linkTo(anchor = parent.top)
-                    }
-                    .noRippleClickable {
-                        if (showSeconds) {
-                            if (is12Hour) {
-                                when (outputType) {
-                                    TimeOutputType.PERSIAN -> {
-                                        onTimeSelect("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${secondPickerState.selectedItem}${outputSeparator ?: ":"}${timeType.persianTitle}")
-                                    }
-
-                                    TimeOutputType.ENGLISH -> {
-                                        onTimeSelect("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${secondPickerState.selectedItem}${outputSeparator ?: ":"}${timeType.englishTitle}")
-                                    }
-
-                                    else -> {
-                                        onTimeSelect("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${secondPickerState.selectedItem}${outputSeparator ?: ":"}${timeType.englishTitle}")
-                                    }
-                                }
-                            } else {
-                                onTimeSelect("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${secondPickerState.selectedItem}")
-                            }
-                        } else {
-                            if (is12Hour) {
-                                when (outputType) {
-                                    TimeOutputType.PERSIAN -> {
-                                        onTimeSelect("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${timeType.persianTitle}")
-                                    }
-
-                                    TimeOutputType.ENGLISH -> {
-                                        onTimeSelect("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${timeType.englishTitle}")
-                                    }
-
-                                    else -> {
-                                        onTimeSelect("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${timeType.englishTitle}")
-                                    }
-                                }
-                            } else {
-                                onTimeSelect("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}")
-                            }
-                        }
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                    text = confirmTitle ?: "ثبت",
-                    color = confirmColor ?: White,
-                    fontFamily = fontFamily ?: FontFamily(Font(resId = R.font.vazir_num)),
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
-            }
-        }
+//        Box(
+//            modifier = Modifier
+//                .padding(top = 25.dp)
+//                .height(height = 0.5.dp)
+//                .fillMaxWidth()
+//                .background(color = dividerColor ?: White)
+//        )
+//        ConstraintLayout(
+//            modifier = Modifier
+//                .height(height = 50.dp)
+//                .fillMaxWidth()
+//        ) {
+//            val (confirm, cancel, divider) = createRefs()
+//            Box(
+//                modifier = Modifier
+//                    .padding(vertical = 10.dp)
+//                    .height(height = 50.dp)
+//                    .width(width = 0.5.dp)
+//                    .background(color = dividerColor ?: White)
+//                    .constrainAs(ref = divider) {
+//                        start.linkTo(anchor = parent.start)
+//                        end.linkTo(anchor = parent.end)
+//                        bottom.linkTo(anchor = parent.bottom)
+//                        top.linkTo(anchor = parent.top)
+//                    }
+//            )
+//            Box(
+//                modifier = Modifier
+//                    .fillMaxHeight()
+//                    .height(height = 50.dp)
+//                    .constrainAs(ref = confirm) {
+//                        start.linkTo(anchor = parent.start)
+//                        end.linkTo(anchor = cancel.start)
+//                        width = Dimension.fillToConstraints
+//                        bottom.linkTo(anchor = parent.bottom)
+//                        top.linkTo(anchor = parent.top)
+//                    }
+//                    .noRippleClickable {
+//                        onCancel()
+//                    },
+//                contentAlignment = Alignment.Center
+//            ) {
+//                Text(
+//                    modifier = Modifier
+//                        .fillMaxWidth(),
+//                    text = cancelTitle ?: "انصراف",
+//                    color = cancelColor ?: White,
+//                    fontFamily = fontFamily ?: FontFamily(Font(resId = R.font.vazir_num)),
+//                    fontWeight = FontWeight.Bold,
+//                    textAlign = TextAlign.Center
+//                )
+//            }
+//            Box(
+//                modifier = Modifier
+//                    .fillMaxWidth()
+//                    .height(height = 50.dp)
+//                    .constrainAs(ref = cancel) {
+//                        start.linkTo(anchor = confirm.end)
+//                        end.linkTo(anchor = parent.end)
+//                        width = Dimension.fillToConstraints
+//                        bottom.linkTo(anchor = parent.bottom)
+//                        top.linkTo(anchor = parent.top)
+//                    }
+//                    .noRippleClickable {
+//                        if (showSeconds) {
+//                            if (is12Hour) {
+//                                when (outputType) {
+//                                    TimeOutputType.PERSIAN -> {
+//                                        onTimeSelect("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${secondPickerState.selectedItem}${outputSeparator ?: ":"}${timeType.persianTitle}")
+//                                    }
+//
+//                                    TimeOutputType.ENGLISH -> {
+//                                        onTimeSelect("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${secondPickerState.selectedItem}${outputSeparator ?: ":"}${timeType.englishTitle}")
+//                                    }
+//
+//                                    else -> {
+//                                        onTimeSelect("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${secondPickerState.selectedItem}${outputSeparator ?: ":"}${timeType.englishTitle}")
+//                                    }
+//                                }
+//                            } else {
+//                                onTimeSelect("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${secondPickerState.selectedItem}")
+//                            }
+//                        } else {
+//                            if (is12Hour) {
+//                                when (outputType) {
+//                                    TimeOutputType.PERSIAN -> {
+//                                        onTimeSelect("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${timeType.persianTitle}")
+//                                    }
+//
+//                                    TimeOutputType.ENGLISH -> {
+//                                        onTimeSelect("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${timeType.englishTitle}")
+//                                    }
+//
+//                                    else -> {
+//                                        onTimeSelect("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${timeType.englishTitle}")
+//                                    }
+//                                }
+//                            } else {
+//                                onTimeSelect("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}")
+//                            }
+//                        }
+//                    },
+//                contentAlignment = Alignment.Center
+//            ) {
+//                Text(
+//                    modifier = Modifier
+//                        .fillMaxWidth(),
+//                    text = confirmTitle ?: "ثبت",
+//                    color = confirmColor ?: White,
+//                    fontFamily = fontFamily ?: FontFamily(Font(resId = R.font.vazir_num)),
+//                    fontWeight = FontWeight.Bold,
+//                    textAlign = TextAlign.Center
+//                )
+//            }
+//        }
     }
 }
 
@@ -477,10 +400,7 @@ internal fun TimePickerDialogComposeContent(
 @Preview
 @Composable
 internal fun TimePickerDialogPreview() {
-    TimePickerDialogCompose(
-        title = null,
-        confirmTitle = null,
-        cancelTitle = null,
+    TimePicker(
         initialHour = null,
         initialMinute = null,
         initialSecond = null,
@@ -488,24 +408,11 @@ internal fun TimePickerDialogPreview() {
         fontFamily = null,
         is12Hour = false,
         showSeconds = true,
-        titleColor = null,
         hourColor = null,
         minuteColor = null,
         secondColor = null,
         timeTypeColor = null,
-        colonColor = null,
-        confirmColor = null,
-        cancelColor = null,
-        dividerColor = null,
-        backgroundColor = null,
-        backgroundBrush = null,
         outputType = null,
-        outputSeparator = null,
-        onTimeSelect = {
-            // nothing to do yet
-        },
-        onCancel = {
-            // nothing to do yet
-        }
+        colonColor = null
     )
 }

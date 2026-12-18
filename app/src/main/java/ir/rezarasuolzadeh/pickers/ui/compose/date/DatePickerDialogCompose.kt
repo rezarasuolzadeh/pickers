@@ -1,23 +1,16 @@
 package ir.rezarasuolzadeh.pickers.ui.compose.date
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -27,49 +20,29 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.constraintlayout.compose.ConstraintLayout
-import androidx.constraintlayout.compose.Dimension
 import ir.rezarasuolzadeh.pickers.R
 import ir.rezarasuolzadeh.pickers.ui.compose.picker.Picker
 import ir.rezarasuolzadeh.pickers.ui.compose.picker.PickerState
 import ir.rezarasuolzadeh.pickers.ui.compose.picker.rememberPickerState
-import ir.rezarasuolzadeh.pickers.ui.theme.DarkBlue
-import ir.rezarasuolzadeh.pickers.ui.theme.LightBlue
 import ir.rezarasuolzadeh.pickers.ui.theme.White
-import ir.rezarasuolzadeh.pickers.utils.enums.DateOutputType
 import ir.rezarasuolzadeh.pickers.utils.enums.MonthType
 import ir.rezarasuolzadeh.pickers.utils.extensions.isLeapYear
-import ir.rezarasuolzadeh.pickers.utils.extensions.noRippleClickable
-import ir.rezarasuolzadeh.pickers.utils.extensions.toNumericMonth
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 //                                            screen                                              //
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 
 @Composable
-internal fun DatePickerDialogCompose(
-    title: String?,
-    confirmTitle: String?,
-    cancelTitle: String?,
-    initialDay: Int?,
-    initialMonth: MonthType?,
-    initialYear: Int?,
-    yearRange: IntRange,
-    fontFamily: FontFamily?,
-    titleColor: Color?,
-    yearColor: Color?,
-    monthColor: Color?,
-    dayColor: Color?,
-    slashColor: Color?,
-    confirmColor: Color?,
-    cancelColor: Color?,
-    dividerColor: Color?,
-    backgroundColor: Color?,
-    backgroundBrush: Brush?,
-    outputSeparator: Char?,
-    outputType: DateOutputType?,
-    onDateSelect: (String) -> Unit,
-    onCancel: () -> Unit
+internal fun DatePicker(
+    initialDay: Int? = null,
+    initialMonth: MonthType? = null,
+    initialYear: Int? = null,
+    yearRange: IntRange = 1380..1410,
+    fontFamily: FontFamily? = null,
+    yearColor: Color? = null,
+    monthColor: Color? = null,
+    dayColor: Color? = null,
+    slashColor: Color? = null
 ) {
     val yearPickerState = rememberPickerState()
     val monthPickerState = rememberPickerState()
@@ -91,31 +64,18 @@ internal fun DatePickerDialogCompose(
         dateOptions(1..lastDay, dayPickerState.selectedItem.toIntOrNull() ?: initialDay)
     }
 
-    DatePickerDialogComposeContent(
-        title = title,
-        confirmTitle = confirmTitle,
-        cancelTitle = cancelTitle,
+    DatePickerContent(
         fontFamily = fontFamily,
-        titleColor = titleColor,
         yearColor = yearColor,
         monthColor = monthColor,
         dayColor = dayColor,
         slashColor = slashColor,
-        confirmColor = confirmColor,
-        cancelColor = cancelColor,
-        dividerColor = dividerColor,
-        backgroundColor = backgroundColor,
-        backgroundBrush = backgroundBrush,
-        outputSeparator = outputSeparator,
-        outputType = outputType,
         years = years,
         months = months,
         days = days,
         yearPickerState = yearPickerState,
         monthPickerState = monthPickerState,
-        dayPickerState = dayPickerState,
-        onDateSelect = onDateSelect,
-        onCancel = onCancel
+        dayPickerState = dayPickerState
     )
 }
 
@@ -130,78 +90,32 @@ private fun dateOptions(range: IntRange, initial: Int?): List<String> {
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 
 @Composable
-internal fun DatePickerDialogComposeContent(
-    title: String?,
-    confirmTitle: String?,
-    cancelTitle: String?,
+internal fun DatePickerContent(
     fontFamily: FontFamily?,
-    titleColor: Color?,
     yearColor: Color?,
     monthColor: Color?,
     dayColor: Color?,
     slashColor: Color?,
-    confirmColor: Color?,
-    cancelColor: Color?,
-    dividerColor: Color?,
-    backgroundColor: Color?,
-    backgroundBrush: Brush?,
-    outputSeparator: Char?,
-    outputType: DateOutputType?,
     years: List<String>,
     months: List<String>,
     days: List<String>,
     yearPickerState: PickerState,
     monthPickerState: PickerState,
-    dayPickerState: PickerState,
-    onDateSelect: (String) -> Unit,
-    onCancel: () -> Unit
+    dayPickerState: PickerState
 ) {
     Column(
-        modifier = when {
-            backgroundBrush == null && backgroundColor == null -> {
-                Modifier
-                    .fillMaxWidth()
-                    .clip(shape = RoundedCornerShape(size = 15.dp))
-                    .background(
-                        brush = Brush.verticalGradient(
-                            colors = listOf(
-                                LightBlue,
-                                DarkBlue
-                            )
-                        )
-                    )
-            }
-            backgroundBrush != null && backgroundColor == null -> {
-                Modifier
-                    .fillMaxWidth()
-                    .clip(shape = RoundedCornerShape(size = 15.dp))
-                    .background(brush = backgroundBrush)
-            }
-            backgroundBrush == null && backgroundColor != null -> {
-                Modifier
-                    .fillMaxWidth()
-                    .clip(shape = RoundedCornerShape(size = 15.dp))
-                    .background(color = backgroundColor)
-            }
-            backgroundBrush != null && backgroundColor != null -> {
-                Modifier
-                    .fillMaxWidth()
-                    .clip(shape = RoundedCornerShape(size = 15.dp))
-                    .background(color = backgroundColor)
-            }
-            else -> Modifier
-        }
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Text(
-            modifier = Modifier
-                .padding(top = 18.dp)
-                .fillMaxWidth(),
-            text = title ?: "انتخاب تاریخ",
-            color = titleColor ?: White,
-            fontFamily = fontFamily ?: FontFamily(Font(resId = R.font.vazir_num)),
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
-        )
+//        Text(
+//            modifier = Modifier
+//                .padding(top = 18.dp)
+//                .fillMaxWidth(),
+//            text = title ?: "انتخاب تاریخ",
+//            color = titleColor ?: White,
+//            fontFamily = fontFamily ?: FontFamily(Font(resId = R.font.vazir_num)),
+//            fontWeight = FontWeight.Bold,
+//            textAlign = TextAlign.Center
+//        )
         Row(
             modifier = Modifier
                 .fillMaxWidth(),
@@ -270,97 +184,97 @@ internal fun DatePickerDialogComposeContent(
                 )
             }
         }
-        Box(
-            modifier = Modifier
-                .padding(top = 25.dp)
-                .height(height = 0.5.dp)
-                .fillMaxWidth()
-                .background(color = dividerColor ?: White)
-        )
-        ConstraintLayout(
-            modifier = Modifier
-                .height(height = 50.dp)
-                .fillMaxWidth()
-        ) {
-            val (confirm, cancel, divider) = createRefs()
-            Box(
-                modifier = Modifier
-                    .padding(vertical = 10.dp)
-                    .height(height = 50.dp)
-                    .width(width = 0.5.dp)
-                    .background(color = dividerColor ?: White)
-                    .constrainAs(ref = divider) {
-                        start.linkTo(anchor = parent.start)
-                        end.linkTo(anchor = parent.end)
-                        bottom.linkTo(anchor = parent.bottom)
-                        top.linkTo(anchor = parent.top)
-                    }
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .height(height = 50.dp)
-                    .constrainAs(ref = confirm) {
-                        start.linkTo(anchor = parent.start)
-                        end.linkTo(anchor = cancel.start)
-                        width = Dimension.fillToConstraints
-                        bottom.linkTo(anchor = parent.bottom)
-                        top.linkTo(anchor = parent.top)
-                    }
-                    .noRippleClickable {
-                        onCancel()
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                    text = cancelTitle ?: "انصراف",
-                    color = cancelColor ?: White,
-                    fontFamily = fontFamily ?: FontFamily(Font(resId = R.font.vazir_num)),
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(height = 50.dp)
-                    .constrainAs(ref = cancel) {
-                        start.linkTo(anchor = confirm.end)
-                        end.linkTo(anchor = parent.end)
-                        width = Dimension.fillToConstraints
-                        bottom.linkTo(anchor = parent.bottom)
-                        top.linkTo(anchor = parent.top)
-                    }
-                    .noRippleClickable {
-                        when (outputType) {
-                            DateOutputType.PERSIAN -> {
-                                onDateSelect("${yearPickerState.selectedItem}${outputSeparator ?: "/"}${monthPickerState.selectedItem}${outputSeparator ?: "/"}${dayPickerState.selectedItem}")
-                            }
-
-                            DateOutputType.NUMERIC -> {
-                                onDateSelect("${yearPickerState.selectedItem}${outputSeparator ?: "/"}${monthPickerState.selectedItem.toNumericMonth()}${outputSeparator ?: "/"}${dayPickerState.selectedItem}")
-                            }
-
-                            else -> {
-                                onDateSelect("${yearPickerState.selectedItem}${outputSeparator ?: "/"}${monthPickerState.selectedItem}${outputSeparator ?: "/"}${dayPickerState.selectedItem}")
-                            }
-                        }
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                    text = confirmTitle ?: "ثبت",
-                    color = confirmColor ?: White,
-                    fontFamily = fontFamily ?: FontFamily(Font(resId = R.font.vazir_num)),
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
-            }
-        }
+//        Box(
+//            modifier = Modifier
+//                .padding(top = 25.dp)
+//                .height(height = 0.5.dp)
+//                .fillMaxWidth()
+//                .background(color = dividerColor ?: White)
+//        )
+//        ConstraintLayout(
+//            modifier = Modifier
+//                .height(height = 50.dp)
+//                .fillMaxWidth()
+//        ) {
+//            val (confirm, cancel, divider) = createRefs()
+//            Box(
+//                modifier = Modifier
+//                    .padding(vertical = 10.dp)
+//                    .height(height = 50.dp)
+//                    .width(width = 0.5.dp)
+//                    .background(color = dividerColor ?: White)
+//                    .constrainAs(ref = divider) {
+//                        start.linkTo(anchor = parent.start)
+//                        end.linkTo(anchor = parent.end)
+//                        bottom.linkTo(anchor = parent.bottom)
+//                        top.linkTo(anchor = parent.top)
+//                    }
+//            )
+//            Box(
+//                modifier = Modifier
+//                    .fillMaxHeight()
+//                    .height(height = 50.dp)
+//                    .constrainAs(ref = confirm) {
+//                        start.linkTo(anchor = parent.start)
+//                        end.linkTo(anchor = cancel.start)
+//                        width = Dimension.fillToConstraints
+//                        bottom.linkTo(anchor = parent.bottom)
+//                        top.linkTo(anchor = parent.top)
+//                    }
+//                    .noRippleClickable {
+//                        onCancel()
+//                    },
+//                contentAlignment = Alignment.Center
+//            ) {
+//                Text(
+//                    modifier = Modifier
+//                        .fillMaxWidth(),
+//                    text = cancelTitle ?: "انصراف",
+//                    color = cancelColor ?: White,
+//                    fontFamily = fontFamily ?: FontFamily(Font(resId = R.font.vazir_num)),
+//                    fontWeight = FontWeight.Bold,
+//                    textAlign = TextAlign.Center
+//                )
+//            }
+//            Box(
+//                modifier = Modifier
+//                    .fillMaxWidth()
+//                    .height(height = 50.dp)
+//                    .constrainAs(ref = cancel) {
+//                        start.linkTo(anchor = confirm.end)
+//                        end.linkTo(anchor = parent.end)
+//                        width = Dimension.fillToConstraints
+//                        bottom.linkTo(anchor = parent.bottom)
+//                        top.linkTo(anchor = parent.top)
+//                    }
+//                    .noRippleClickable {
+//                        when (outputType) {
+//                            DateOutputType.PERSIAN -> {
+//                                onDateSelect("${yearPickerState.selectedItem}${outputSeparator ?: "/"}${monthPickerState.selectedItem}${outputSeparator ?: "/"}${dayPickerState.selectedItem}")
+//                            }
+//
+//                            DateOutputType.NUMERIC -> {
+//                                onDateSelect("${yearPickerState.selectedItem}${outputSeparator ?: "/"}${monthPickerState.selectedItem.toNumericMonth()}${outputSeparator ?: "/"}${dayPickerState.selectedItem}")
+//                            }
+//
+//                            else -> {
+//                                onDateSelect("${yearPickerState.selectedItem}${outputSeparator ?: "/"}${monthPickerState.selectedItem}${outputSeparator ?: "/"}${dayPickerState.selectedItem}")
+//                            }
+//                        }
+//                    },
+//                contentAlignment = Alignment.Center
+//            ) {
+//                Text(
+//                    modifier = Modifier
+//                        .fillMaxWidth(),
+//                    text = confirmTitle ?: "ثبت",
+//                    color = confirmColor ?: White,
+//                    fontFamily = fontFamily ?: FontFamily(Font(resId = R.font.vazir_num)),
+//                    fontWeight = FontWeight.Bold,
+//                    textAlign = TextAlign.Center
+//                )
+//            }
+//        }
     }
 }
 
@@ -371,32 +285,15 @@ internal fun DatePickerDialogComposeContent(
 @Preview
 @Composable
 internal fun DatePickerDialogPreview() {
-    DatePickerDialogCompose(
-        title = null,
-        confirmTitle = null,
-        cancelTitle = null,
+    DatePicker(
         initialDay = null,
         initialMonth = null,
         initialYear = null,
         yearRange = 1380..1410,
         fontFamily = null,
-        titleColor = null,
         yearColor = null,
         monthColor = null,
         dayColor = null,
-        slashColor = null,
-        confirmColor = null,
-        cancelColor = null,
-        dividerColor = null,
-        backgroundColor = null,
-        backgroundBrush = null,
-        outputSeparator = null,
-        outputType = null,
-        onDateSelect = {
-            // nothing to do yet
-        },
-        onCancel = {
-            // nothing to do yet
-        }
+        slashColor = null
     )
 }
