@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Pickers</string>
+    <string name="date">تاریخ</string>
+    <string name="time">ساعت</string>
 </resources>

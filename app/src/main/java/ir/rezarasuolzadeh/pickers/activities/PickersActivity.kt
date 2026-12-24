@@ -7,33 +7,49 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import ir.rezarasuolzadeh.pickers.ui.bottomSheet.DateBottomSheet
-import ir.rezarasuolzadeh.pickers.ui.bottomSheet.TimeBottomSheet
-import ir.rezarasuolzadeh.pickers.ui.dialog.DateDialog
-import ir.rezarasuolzadeh.pickers.ui.dialog.TimeDialog
+import androidx.compose.ui.unit.sp
+import ir.rezarasuolzadeh.pickers.R
+import ir.rezarasuolzadeh.pickers.ui.compose.date.DatePicker
+import ir.rezarasuolzadeh.pickers.ui.compose.time.TimePicker
 import ir.rezarasuolzadeh.pickers.ui.theme.DarkBlue
+import ir.rezarasuolzadeh.pickers.ui.theme.Gray
 import ir.rezarasuolzadeh.pickers.ui.theme.LightBlue
 import ir.rezarasuolzadeh.pickers.ui.theme.PickersTheme
 import ir.rezarasuolzadeh.pickers.ui.theme.White
@@ -54,138 +70,115 @@ class PickersActivity : ComponentActivity() {
         )
         setContent {
             PickersTheme {
-                var activePicker by rememberSaveable { mutableStateOf<PickerType?>(value = null) }
-                Column(
+                var activePicker by rememberSaveable { mutableStateOf(PickerType.DATE) }
+                val pickerStates = rememberSaveableStateHolder()
+                Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(Brush.verticalGradient(listOf(LightBlue, DarkBlue)))
-                        .verticalScroll(rememberScrollState())
-                        .padding(24.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                        .safeDrawingPadding()
+                        .padding(horizontal = 24.dp)
                 ) {
-                    PickerType.entries.forEach { option ->
-                        Button(
-                            onClick = { activePicker = option },
-                            modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColors(containerColor = White, contentColor = DarkBlue)
+                    val onSelect: (String) -> Unit = { value ->
+                        Toast.makeText(this@PickersActivity, value, Toast.LENGTH_SHORT).show()
+                    }
+                    pickerStates.SaveableStateProvider(activePicker.name) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .verticalScroll(rememberScrollState()),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Text(option.label)
+                            when (activePicker) {
+                                PickerType.TIME -> ShowTime(onTimeSelect = onSelect)
+                                PickerType.DATE -> ShowDate(onDateSelect = onSelect)
+                            }
                         }
                     }
+                    PickerTabs(activePicker) { activePicker = it }
                 }
+            }
+        }
+    }
 
-                val dismiss = { activePicker = null }
-                val onSelect: (String) -> Unit = { value ->
-                    Toast.makeText(this@PickersActivity, value, Toast.LENGTH_SHORT).show()
-                    dismiss()
+    @Composable
+    private fun PickerTabs(selected: PickerType, onSelect: (PickerType) -> Unit) {
+        val shape = RoundedCornerShape(10.dp)
+        Row(
+            modifier = Modifier
+                .padding(top = 50.dp, start = 26.dp, end = 26.dp)
+                .height(IntrinsicSize.Min)
+                .border(0.5.dp, White, shape)
+                .clip(shape)
+                .selectableGroup()
+        ) {
+            PickerType.entries.forEachIndexed { index, type ->
+                if (index > 0) {
+                    Box(Modifier.width(0.5.dp).fillMaxHeight().background(White))
                 }
-                when (activePicker) {
-                    PickerType.TIME_DIALOG -> {
-                        ShowTimeDialog(
-                            onCancel = dismiss,
-                            onTimeSelect = onSelect
-                        )
-                    }
-                    PickerType.TIME_BOTTOM_SHEET -> {
-                        ShowTimeBottomSheet(
-                            onCancel = dismiss,
-                            onTimeSelect = onSelect
-                        )
-                    }
-                    PickerType.DATE_DIALOG -> {
-                        ShowDateDialog(
-                            onCancel = dismiss,
-                            onDateSelect = onSelect
-                        )
-                    }
-                    PickerType.DATE_BOTTOM_SHEET -> {
-                        ShowDateBottomSheet(
-                            onCancel = dismiss,
-                            onDateSelect = onSelect
-                        )
-                    }
-                    null -> Unit
+                val isSelected = type == selected
+                val label = when (type) {
+                    PickerType.DATE -> R.string.date
+                    PickerType.TIME -> R.string.time
+                }
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .fillMaxHeight()
+                        .background(if (isSelected) White.copy(alpha = 0.3f) else Color.Transparent)
+                        .selectable(
+                            selected = isSelected,
+                            interactionSource = null,
+                            indication = null,
+                            role = Role.Tab,
+                            onClick = { onSelect(type) }
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = stringResource(label),
+                        color = if (isSelected) White else Gray,
+                        fontFamily = FontFamily(Font(R.font.vazir)),
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 15.sp,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
         }
     }
 
     /**
-     * show the time picker dialog with it's parameters.
+     * show the time picker dialog with its parameters.
      */
     @Composable
-    private fun ShowTimeDialog(
-        onCancel: () -> Unit,
+    private fun ShowTime(
         onTimeSelect: (String) -> Unit
     ) {
-        TimeDialog(
+        TimePicker(
             initialHour = 2,
             initialMinute = 13,
             initialSecond = 7,
             initialTimeType = TimeType.PM,
             outputType = TimeOutputType.ENGLISH,
             is12Hour = true,
-            showSeconds = true,
-            onCancel = onCancel,
-            onTimeSelect = onTimeSelect
+            showSeconds = true
         )
     }
 
     /**
-     * show the date picker dialog with it's parameters.
+     * show the date picker dialog with its parameters.
      */
     @Composable
-    private fun ShowDateDialog(
-        onCancel: () -> Unit,
+    private fun ShowDate(
         onDateSelect: (String) -> Unit
     ) {
-        DateDialog(
+        DatePicker(
             initialYear = 1401,
             initialMonth = MonthType.ABAN,
             initialDay = 23,
-            yearRange = 1375..1403,
-            onCancel = onCancel,
-            onDateSelect = onDateSelect
-        )
-    }
-
-    /**
-     * show the time picker bottom sheet with it's parameters.
-     */
-    @Composable
-    private fun ShowTimeBottomSheet(
-        onCancel: () -> Unit,
-        onTimeSelect: (String) -> Unit
-    ) {
-        TimeBottomSheet(
-            initialHour = 2,
-            initialMinute = 13,
-            initialSecond = 7,
-            initialTimeType = TimeType.PM,
-            outputType = TimeOutputType.ENGLISH,
-            is12Hour = true,
-            showSeconds = true,
-            onCancel = onCancel,
-            onTimeSelect = onTimeSelect
-        )
-    }
-
-    /**
-     * show the date picker bottom sheet with it's parameters.
-     */
-    @Composable
-    private fun ShowDateBottomSheet(
-        onCancel: () -> Unit,
-        onDateSelect: (String) -> Unit
-    ) {
-        DateBottomSheet(
-            initialYear = 1401,
-            initialMonth = MonthType.ABAN,
-            initialDay = 23,
-            yearRange = 1375..1403,
-            onCancel = onCancel,
-            onDateSelect = onDateSelect
+            yearRange = 1375..1409
         )
     }
 
