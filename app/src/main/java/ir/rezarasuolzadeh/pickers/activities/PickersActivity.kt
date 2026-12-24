@@ -14,35 +14,48 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ir.rezarasuolzadeh.pickers.R
@@ -71,8 +84,9 @@ class PickersActivity : ComponentActivity() {
         setContent {
             PickersTheme {
                 var activePicker by rememberSaveable { mutableStateOf(PickerType.DATE) }
+                var selectedColorArgb by rememberSaveable { mutableIntStateOf(Color.Red.toArgb()) }
                 val pickerStates = rememberSaveableStateHolder()
-                Box(
+                Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(Brush.verticalGradient(listOf(LightBlue, DarkBlue)))
@@ -82,23 +96,99 @@ class PickersActivity : ComponentActivity() {
                     val onSelect: (String) -> Unit = { value ->
                         Toast.makeText(this@PickersActivity, value, Toast.LENGTH_SHORT).show()
                     }
+                    PickerTabs(activePicker) { activePicker = it }
                     pickerStates.SaveableStateProvider(activePicker.name) {
                         Box(
                             modifier = Modifier
-                                .fillMaxSize()
+                                .weight(1f)
+                                .fillMaxWidth()
                                 .verticalScroll(rememberScrollState()),
                             contentAlignment = Alignment.Center
                         ) {
                             when (activePicker) {
-                                PickerType.TIME -> ShowTime(onTimeSelect = onSelect)
-                                PickerType.DATE -> ShowDate(onDateSelect = onSelect)
+                                PickerType.TIME -> {
+                                    ShowTime(
+                                        selectedColor = selectedColorArgb,
+                                        onTimeSelect = onSelect
+                                    )
+                                }
+                                PickerType.DATE -> {
+                                    ShowDate(
+                                        selectedColor = selectedColorArgb,
+                                        onDateSelect = onSelect
+                                    )
+                                }
                             }
                         }
                     }
-                    PickerTabs(activePicker) { activePicker = it }
+                    ColorPicker(
+                        modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 24.dp)
+                    ) { color ->
+                        selectedColorArgb = color.toArgb()
+                    }
                 }
             }
         }
+    }
+
+    @Composable
+    @OptIn(ExperimentalMaterial3Api::class)
+    private fun ColorPicker(
+        modifier: Modifier = Modifier,
+        onColorChange: (Color) -> Unit
+    ) {
+        var position by rememberSaveable { mutableFloatStateOf(0f) }
+        val colors = remember {
+            val rainbow = (0..360 step 60).map { Color.hsv(it.toFloat(), 1f, 1f) }
+            // Give pure white a wider target between the rainbow and grayscale.
+            rainbow + listOf(Color.White, Color.White, Color.Gray, Color.Black)
+        }
+        fun colorAt(value: Float): Color {
+            val index = value.toInt().coerceAtMost(colors.lastIndex - 1)
+            val start = colors[index]
+            val end = colors[index + 1]
+            val fraction = value - index
+            return Color(
+                red = start.red + (end.red - start.red) * fraction,
+                green = start.green + (end.green - start.green) * fraction,
+                blue = start.blue + (end.blue - start.blue) * fraction
+            )
+        }
+
+        val direction = LocalLayoutDirection.current
+        val spectrum = remember(direction) {
+            Brush.horizontalGradient(
+                if (direction == LayoutDirection.Rtl) colors.reversed() else colors
+            )
+        }
+//        val label = stringResource(R.string.color_picker)
+        Slider(
+            value = position,
+            onValueChange = { value ->
+                position = value
+                onColorChange(colorAt(value))
+            },
+            valueRange = 0f..colors.lastIndex.toFloat(),
+            modifier = modifier.fillMaxWidth(),
+            thumb = {
+                Box(
+                    Modifier
+                        .size(28.dp)
+                        .shadow(3.dp, CircleShape)
+                        .background(colorAt(position), CircleShape)
+                        .border(3.dp, White, CircleShape)
+                )
+            },
+            track = {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(20.dp)
+                        .background(spectrum, CircleShape)
+                        .border(0.5.dp, White, CircleShape)
+                )
+            }
+        )
     }
 
     @Composable
@@ -154,14 +244,21 @@ class PickersActivity : ComponentActivity() {
      */
     @Composable
     private fun ShowTime(
+        selectedColor: Int,
         onTimeSelect: (String) -> Unit
     ) {
+        val color = Color(selectedColor)
         TimePicker(
             initialHour = 2,
             initialMinute = 13,
             initialSecond = 7,
             initialTimeType = TimeType.PM,
             outputType = TimeOutputType.ENGLISH,
+            hourColor = color,
+            minuteColor = color,
+            secondColor = color,
+            timeTypeColor = color,
+            colonColor = color,
             is12Hour = true,
             showSeconds = true
         )
@@ -172,13 +269,19 @@ class PickersActivity : ComponentActivity() {
      */
     @Composable
     private fun ShowDate(
+        selectedColor: Int,
         onDateSelect: (String) -> Unit
     ) {
+        val color = Color(selectedColor)
         DatePicker(
             initialYear = 1401,
             initialMonth = MonthType.ABAN,
             initialDay = 23,
-            yearRange = 1375..1409
+            yearRange = 1375..1409,
+            yearColor = color,
+            monthColor = color,
+            dayColor = color,
+            slashColor = color
         )
     }
 
