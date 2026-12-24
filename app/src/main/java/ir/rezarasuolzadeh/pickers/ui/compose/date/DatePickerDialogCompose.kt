@@ -25,6 +25,7 @@ import ir.rezarasuolzadeh.pickers.ui.compose.picker.Picker
 import ir.rezarasuolzadeh.pickers.ui.compose.picker.PickerState
 import ir.rezarasuolzadeh.pickers.ui.compose.picker.rememberPickerState
 import ir.rezarasuolzadeh.pickers.ui.theme.White
+import ir.rezarasuolzadeh.pickers.utils.enums.DateOutputType
 import ir.rezarasuolzadeh.pickers.utils.enums.MonthType
 import ir.rezarasuolzadeh.pickers.utils.extensions.isLeapYear
 
@@ -42,7 +43,8 @@ internal fun DatePicker(
     yearColor: Color? = null,
     monthColor: Color? = null,
     dayColor: Color? = null,
-    slashColor: Color? = null
+    slashColor: Color? = null,
+    outputType: DateOutputType = DateOutputType.NUMERIC
 ) {
     val yearPickerState = rememberPickerState()
     val monthPickerState = rememberPickerState()
@@ -75,7 +77,8 @@ internal fun DatePicker(
         days = days,
         yearPickerState = yearPickerState,
         monthPickerState = monthPickerState,
-        dayPickerState = dayPickerState
+        dayPickerState = dayPickerState,
+        outputType = outputType
     )
 }
 
@@ -101,7 +104,8 @@ internal fun DatePickerContent(
     days: List<String>,
     yearPickerState: PickerState,
     monthPickerState: PickerState,
-    dayPickerState: PickerState
+    dayPickerState: PickerState,
+    outputType: DateOutputType
 ) {
     Column(
         modifier = Modifier.fillMaxWidth()

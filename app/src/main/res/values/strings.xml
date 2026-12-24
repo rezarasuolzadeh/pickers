@@ -2,4 +2,8 @@
     <string name="app_name">Pickers</string>
     <string name="date">تاریخ</string>
     <string name="time">ساعت</string>
+    <string name="english_format">فرمت انگلیسی</string>
+    <string name="show_seconds">نمایش ثانیه</string>
+    <string name="persian_format">فرمت فارسی</string>
+    <string name="output">خروجی</string>
 </resources>

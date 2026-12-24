@@ -225,7 +225,7 @@ internal fun TimePickerContent(
                                     onTimeTypeChange(TimeType.AM)
                                 }
                         },
-                        text = "ق.ظ",
+                        text = if (outputType == TimeOutputType.ENGLISH) TimeType.AM.englishTitle else TimeType.AM.persianTitle,
                         color = if (timeType == TimeType.AM) timeTypeColor ?: White else Gray,
                         fontFamily = fontFamily ?: FontFamily(Font(resId = R.font.vazir)),
                         fontWeight = FontWeight.Light,
@@ -265,7 +265,7 @@ internal fun TimePickerContent(
                                     onTimeTypeChange(TimeType.PM)
                                 }
                         },
-                        text = "ب.ظ",
+                        text = if (outputType == TimeOutputType.ENGLISH) TimeType.PM.englishTitle else TimeType.PM.persianTitle,
                         color = if (timeType == TimeType.PM) timeTypeColor ?: White else Gray,
                         fontFamily = fontFamily ?: FontFamily(Font(resId = R.font.vazir)),
                         fontWeight = FontWeight.Light,
