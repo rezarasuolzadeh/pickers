@@ -1,7 +1,6 @@
 package ir.rezarasuolzadeh.pickers.activities
 
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -37,6 +36,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -59,6 +59,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -91,7 +92,9 @@ class PickersActivity : ComponentActivity() {
                 var activePicker by rememberSaveable { mutableStateOf(PickerType.DATE) }
                 var englishTime by rememberSaveable { mutableStateOf(true) }
                 var showSeconds by rememberSaveable { mutableStateOf(true) }
+                var is12Hour by rememberSaveable { mutableStateOf(true) }
                 var persianDate by rememberSaveable { mutableStateOf(true) }
+                var output by rememberSaveable { mutableStateOf("") }
                 var selectedColorArgb by rememberSaveable { mutableIntStateOf(Color.White.toArgb()) }
                 val pickerStates = rememberSaveableStateHolder()
                 Column(
@@ -102,7 +105,7 @@ class PickersActivity : ComponentActivity() {
                         .padding(horizontal = 24.dp)
                 ) {
                     val onSelect: (String) -> Unit = { value ->
-                        Toast.makeText(this@PickersActivity, value, Toast.LENGTH_SHORT).show()
+                        output = value
                     }
                     PickerTabs(activePicker) { activePicker = it }
                     Spacer(modifier = Modifier.height(height = 20.dp))
@@ -111,6 +114,7 @@ class PickersActivity : ComponentActivity() {
                             PickerType.TIME -> {
                                 Option(stringResource(R.string.english_format), englishTime) { englishTime = it }
                                 Option(stringResource(R.string.show_seconds), showSeconds) { showSeconds = it }
+                                Option(stringResource(R.string.clock_12_hour), is12Hour) { is12Hour = it }
                             }
                             PickerType.DATE -> {
                                 Option(stringResource(R.string.persian_format), persianDate) { persianDate = it }
@@ -131,6 +135,7 @@ class PickersActivity : ComponentActivity() {
                                         englishTime = englishTime,
                                         showSeconds = showSeconds,
                                         selectedColor = selectedColorArgb,
+                                        is12Hour = is12Hour,
                                         onTimeSelect = onSelect
                                     )
                                 }
@@ -144,7 +149,7 @@ class PickersActivity : ComponentActivity() {
                             }
                         }
                     }
-                    OutputBox()
+                    OutputBox(output = output)
                     ColorPicker(
                         modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 24.dp)
                     ) { color ->
@@ -156,7 +161,9 @@ class PickersActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun OutputBox() {
+    private fun OutputBox(
+        output: String
+    ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -165,13 +172,17 @@ class PickersActivity : ComponentActivity() {
                 .border(0.5.dp, White, RoundedCornerShape(10.dp)),
             contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = stringResource(R.string.output),
-                color = White,
-                fontFamily = FontFamily(Font(R.font.vazir)),
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 15.sp
-            )
+            CompositionLocalProvider(value = LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Text(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = output,
+                    color = White,
+                    fontFamily = FontFamily(Font(R.font.vazir)),
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 14.sp,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 
@@ -327,6 +338,7 @@ class PickersActivity : ComponentActivity() {
         englishTime: Boolean,
         showSeconds: Boolean,
         selectedColor: Int,
+        is12Hour: Boolean,
         onTimeSelect: (String) -> Unit
     ) {
         val color = Color(selectedColor)
@@ -341,8 +353,9 @@ class PickersActivity : ComponentActivity() {
             secondColor = color,
             timeTypeColor = color,
             colonColor = color,
-            is12Hour = true,
-            showSeconds = showSeconds
+            is12Hour = is12Hour,
+            showSeconds = showSeconds,
+            onTimeSelected = onTimeSelect
         )
     }
 
@@ -365,7 +378,8 @@ class PickersActivity : ComponentActivity() {
             yearColor = color,
             monthColor = color,
             dayColor = color,
-            slashColor = color
+            slashColor = color,
+            onDateSelected = onDateSelect
         )
     }
 

@@ -57,7 +57,9 @@ internal fun TimePicker(
     secondColor: Color? = null,
     timeTypeColor: Color? = null,
     colonColor: Color? = null,
-    outputType: TimeOutputType? = null
+    outputSeparator: String? = null,
+    outputType: TimeOutputType? = null,
+    onTimeSelected: (String) -> Unit
 ) {
     var timeType by rememberSaveable(initialTimeType) { mutableStateOf(initialTimeType ?: TimeType.AM) }
     val hours = remember(initialHour, is12Hour) { timeOptions(initialHour, if (is12Hour) 12 else 23) }
@@ -76,9 +78,11 @@ internal fun TimePicker(
         secondColor = secondColor,
         timeTypeColor = timeTypeColor,
         colonColor = colonColor,
+        outputSeparator = outputSeparator,
         outputType = outputType,
         timeType = timeType,
-        onTimeTypeChange = { timeType = it }
+        onTimeTypeChange = { timeType = it },
+        onTimeSelected = onTimeSelected
     )
 }
 
@@ -105,9 +109,11 @@ internal fun TimePickerContent(
     secondColor: Color?,
     timeTypeColor: Color?,
     colonColor: Color?,
+    outputSeparator: String?,
     outputType: TimeOutputType?,
     timeType: TimeType,
-    onTimeTypeChange: (TimeType) -> Unit
+    onTimeTypeChange: (TimeType) -> Unit,
+    onTimeSelected: (String) -> Unit
 ) {
     Column(
         modifier = Modifier.fillMaxWidth()
@@ -339,43 +345,43 @@ internal fun TimePickerContent(
 //                        top.linkTo(anchor = parent.top)
 //                    }
 //                    .noRippleClickable {
-//                        if (showSeconds) {
-//                            if (is12Hour) {
-//                                when (outputType) {
-//                                    TimeOutputType.PERSIAN -> {
-//                                        onTimeSelect("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${secondPickerState.selectedItem}${outputSeparator ?: ":"}${timeType.persianTitle}")
-//                                    }
-//
-//                                    TimeOutputType.ENGLISH -> {
-//                                        onTimeSelect("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${secondPickerState.selectedItem}${outputSeparator ?: ":"}${timeType.englishTitle}")
-//                                    }
-//
-//                                    else -> {
-//                                        onTimeSelect("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${secondPickerState.selectedItem}${outputSeparator ?: ":"}${timeType.englishTitle}")
-//                                    }
-//                                }
-//                            } else {
-//                                onTimeSelect("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${secondPickerState.selectedItem}")
-//                            }
-//                        } else {
-//                            if (is12Hour) {
-//                                when (outputType) {
-//                                    TimeOutputType.PERSIAN -> {
-//                                        onTimeSelect("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${timeType.persianTitle}")
-//                                    }
-//
-//                                    TimeOutputType.ENGLISH -> {
-//                                        onTimeSelect("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${timeType.englishTitle}")
-//                                    }
-//
-//                                    else -> {
-//                                        onTimeSelect("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${timeType.englishTitle}")
-//                                    }
-//                                }
-//                            } else {
-//                                onTimeSelect("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}")
-//                            }
-//                        }
+                        if (showSeconds) {
+                            if (is12Hour) {
+                                when (outputType) {
+                                    TimeOutputType.PERSIAN -> {
+                                        onTimeSelected("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${secondPickerState.selectedItem}${outputSeparator ?: ":"}${timeType.persianTitle}")
+                                    }
+
+                                    TimeOutputType.ENGLISH -> {
+                                        onTimeSelected("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${secondPickerState.selectedItem}${outputSeparator ?: ":"}${timeType.englishTitle}")
+                                    }
+
+                                    else -> {
+                                        onTimeSelected("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${secondPickerState.selectedItem}${outputSeparator ?: ":"}${timeType.englishTitle}")
+                                    }
+                                }
+                            } else {
+                                onTimeSelected("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${secondPickerState.selectedItem}")
+                            }
+                        } else {
+                            if (is12Hour) {
+                                when (outputType) {
+                                    TimeOutputType.PERSIAN -> {
+                                        onTimeSelected("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${timeType.persianTitle}")
+                                    }
+
+                                    TimeOutputType.ENGLISH -> {
+                                        onTimeSelected("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${timeType.englishTitle}")
+                                    }
+
+                                    else -> {
+                                        onTimeSelected("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${timeType.englishTitle}")
+                                    }
+                                }
+                            } else {
+                                onTimeSelected("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}")
+                            }
+                        }
 //                    },
 //                contentAlignment = Alignment.Center
 //            ) {
@@ -412,7 +418,9 @@ internal fun TimePickerDialogPreview() {
         minuteColor = null,
         secondColor = null,
         timeTypeColor = null,
+        outputSeparator = null,
         outputType = null,
-        colonColor = null
+        colonColor = null,
+        onTimeSelected = {}
     )
 }

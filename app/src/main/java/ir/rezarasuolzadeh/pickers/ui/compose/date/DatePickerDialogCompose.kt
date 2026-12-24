@@ -28,6 +28,7 @@ import ir.rezarasuolzadeh.pickers.ui.theme.White
 import ir.rezarasuolzadeh.pickers.utils.enums.DateOutputType
 import ir.rezarasuolzadeh.pickers.utils.enums.MonthType
 import ir.rezarasuolzadeh.pickers.utils.extensions.isLeapYear
+import ir.rezarasuolzadeh.pickers.utils.extensions.toNumericMonth
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 //                                            screen                                              //
@@ -44,7 +45,9 @@ internal fun DatePicker(
     monthColor: Color? = null,
     dayColor: Color? = null,
     slashColor: Color? = null,
-    outputType: DateOutputType = DateOutputType.NUMERIC
+    outputSeparator: String? = null,
+    outputType: DateOutputType = DateOutputType.NUMERIC,
+    onDateSelected: (String) -> Unit
 ) {
     val yearPickerState = rememberPickerState()
     val monthPickerState = rememberPickerState()
@@ -78,7 +81,9 @@ internal fun DatePicker(
         yearPickerState = yearPickerState,
         monthPickerState = monthPickerState,
         dayPickerState = dayPickerState,
-        outputType = outputType
+        outputSeparator = outputSeparator,
+        outputType = outputType,
+        onDateSelected = onDateSelected
     )
 }
 
@@ -105,21 +110,13 @@ internal fun DatePickerContent(
     yearPickerState: PickerState,
     monthPickerState: PickerState,
     dayPickerState: PickerState,
-    outputType: DateOutputType
+    outputSeparator: String?,
+    outputType: DateOutputType,
+    onDateSelected: (String) -> Unit
 ) {
     Column(
         modifier = Modifier.fillMaxWidth()
     ) {
-//        Text(
-//            modifier = Modifier
-//                .padding(top = 18.dp)
-//                .fillMaxWidth(),
-//            text = title ?: "انتخاب تاریخ",
-//            color = titleColor ?: White,
-//            fontFamily = fontFamily ?: FontFamily(Font(resId = R.font.vazir_num)),
-//            fontWeight = FontWeight.Bold,
-//            textAlign = TextAlign.Center
-//        )
         Row(
             modifier = Modifier
                 .fillMaxWidth(),
@@ -188,97 +185,15 @@ internal fun DatePickerContent(
                 )
             }
         }
-//        Box(
-//            modifier = Modifier
-//                .padding(top = 25.dp)
-//                .height(height = 0.5.dp)
-//                .fillMaxWidth()
-//                .background(color = dividerColor ?: White)
-//        )
-//        ConstraintLayout(
-//            modifier = Modifier
-//                .height(height = 50.dp)
-//                .fillMaxWidth()
-//        ) {
-//            val (confirm, cancel, divider) = createRefs()
-//            Box(
-//                modifier = Modifier
-//                    .padding(vertical = 10.dp)
-//                    .height(height = 50.dp)
-//                    .width(width = 0.5.dp)
-//                    .background(color = dividerColor ?: White)
-//                    .constrainAs(ref = divider) {
-//                        start.linkTo(anchor = parent.start)
-//                        end.linkTo(anchor = parent.end)
-//                        bottom.linkTo(anchor = parent.bottom)
-//                        top.linkTo(anchor = parent.top)
-//                    }
-//            )
-//            Box(
-//                modifier = Modifier
-//                    .fillMaxHeight()
-//                    .height(height = 50.dp)
-//                    .constrainAs(ref = confirm) {
-//                        start.linkTo(anchor = parent.start)
-//                        end.linkTo(anchor = cancel.start)
-//                        width = Dimension.fillToConstraints
-//                        bottom.linkTo(anchor = parent.bottom)
-//                        top.linkTo(anchor = parent.top)
-//                    }
-//                    .noRippleClickable {
-//                        onCancel()
-//                    },
-//                contentAlignment = Alignment.Center
-//            ) {
-//                Text(
-//                    modifier = Modifier
-//                        .fillMaxWidth(),
-//                    text = cancelTitle ?: "انصراف",
-//                    color = cancelColor ?: White,
-//                    fontFamily = fontFamily ?: FontFamily(Font(resId = R.font.vazir_num)),
-//                    fontWeight = FontWeight.Bold,
-//                    textAlign = TextAlign.Center
-//                )
-//            }
-//            Box(
-//                modifier = Modifier
-//                    .fillMaxWidth()
-//                    .height(height = 50.dp)
-//                    .constrainAs(ref = cancel) {
-//                        start.linkTo(anchor = confirm.end)
-//                        end.linkTo(anchor = parent.end)
-//                        width = Dimension.fillToConstraints
-//                        bottom.linkTo(anchor = parent.bottom)
-//                        top.linkTo(anchor = parent.top)
-//                    }
-//                    .noRippleClickable {
-//                        when (outputType) {
-//                            DateOutputType.PERSIAN -> {
-//                                onDateSelect("${yearPickerState.selectedItem}${outputSeparator ?: "/"}${monthPickerState.selectedItem}${outputSeparator ?: "/"}${dayPickerState.selectedItem}")
-//                            }
-//
-//                            DateOutputType.NUMERIC -> {
-//                                onDateSelect("${yearPickerState.selectedItem}${outputSeparator ?: "/"}${monthPickerState.selectedItem.toNumericMonth()}${outputSeparator ?: "/"}${dayPickerState.selectedItem}")
-//                            }
-//
-//                            else -> {
-//                                onDateSelect("${yearPickerState.selectedItem}${outputSeparator ?: "/"}${monthPickerState.selectedItem}${outputSeparator ?: "/"}${dayPickerState.selectedItem}")
-//                            }
-//                        }
-//                    },
-//                contentAlignment = Alignment.Center
-//            ) {
-//                Text(
-//                    modifier = Modifier
-//                        .fillMaxWidth(),
-//                    text = confirmTitle ?: "ثبت",
-//                    color = confirmColor ?: White,
-//                    fontFamily = fontFamily ?: FontFamily(Font(resId = R.font.vazir_num)),
-//                    fontWeight = FontWeight.Bold,
-//                    textAlign = TextAlign.Center
-//                )
-//            }
-//        }
+        when (outputType) {
+            DateOutputType.PERSIAN -> {
+                onDateSelected("${yearPickerState.selectedItem}${outputSeparator ?: "/"}${monthPickerState.selectedItem}${outputSeparator ?: "/"}${dayPickerState.selectedItem}")
+            }
+
+            DateOutputType.NUMERIC -> {
+                onDateSelected("${yearPickerState.selectedItem}${outputSeparator ?: "/"}${monthPickerState.selectedItem.toNumericMonth()}${outputSeparator ?: "/"}${dayPickerState.selectedItem}")
+            }
+        }
     }
 }
 
@@ -298,6 +213,7 @@ internal fun DatePickerDialogPreview() {
         yearColor = null,
         monthColor = null,
         dayColor = null,
-        slashColor = null
+        slashColor = null,
+        onDateSelected = {}
     )
 }
