@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,7 +29,6 @@ import ir.rezarasuolzadeh.pickers.ui.theme.White
 import ir.rezarasuolzadeh.pickers.utils.enums.DateOutputType
 import ir.rezarasuolzadeh.pickers.utils.enums.MonthType
 import ir.rezarasuolzadeh.pickers.utils.extensions.isLeapYear
-import ir.rezarasuolzadeh.pickers.utils.extensions.toNumericMonth
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 //                                            screen                                              //
@@ -53,11 +53,15 @@ internal fun DatePicker(
     val monthPickerState = rememberPickerState()
     val dayPickerState = rememberPickerState()
     val years = remember(yearRange, initialYear) { dateOptions(yearRange, initialYear) }
-    val months = remember(initialMonth) {
+    val months = remember(initialMonth, outputType) {
         val offset = initialMonth?.ordinal ?: 0
-        (MonthType.entries.drop(offset) + MonthType.entries.take(offset)).map { it.title }
+        (MonthType.entries.drop(offset) + MonthType.entries.take(offset)).map {
+            if (outputType == DateOutputType.PERSIAN) it.title else it.index.toString().padStart(2, '0')
+        }
     }
-    val month = MonthType.entries.find { it.title == monthPickerState.selectedItem }
+    val selectedMonth = monthPickerState.selectedItem
+    val monthNumber = selectedMonth.toIntOrNull()
+    val month = MonthType.entries.find { it.title == selectedMonth || it.index == monthNumber }
         ?: initialMonth ?: MonthType.FARVARDIN
     val year = yearPickerState.selectedItem.toIntOrNull() ?: years.firstOrNull()?.toIntOrNull()
     val lastDay = when {
@@ -67,6 +71,14 @@ internal fun DatePicker(
     }
     val days = remember(lastDay, initialDay) {
         dateOptions(1..lastDay, dayPickerState.selectedItem.toIntOrNull() ?: initialDay)
+    }
+
+    val selectedYear = yearPickerState.selectedItem
+    val selectedDay = dayPickerState.selectedItem
+    LaunchedEffect(selectedYear, selectedMonth, selectedDay, outputType, outputSeparator) {
+        if (selectedYear in years && selectedMonth in months && selectedDay in days) {
+            onDateSelected(listOf(selectedYear, selectedMonth, selectedDay).joinToString(outputSeparator ?: "/"))
+        }
     }
 
     DatePickerContent(
@@ -80,10 +92,7 @@ internal fun DatePicker(
         days = days,
         yearPickerState = yearPickerState,
         monthPickerState = monthPickerState,
-        dayPickerState = dayPickerState,
-        outputSeparator = outputSeparator,
-        outputType = outputType,
-        onDateSelected = onDateSelected
+        dayPickerState = dayPickerState
     )
 }
 
@@ -109,10 +118,7 @@ internal fun DatePickerContent(
     days: List<String>,
     yearPickerState: PickerState,
     monthPickerState: PickerState,
-    dayPickerState: PickerState,
-    outputSeparator: String?,
-    outputType: DateOutputType,
-    onDateSelected: (String) -> Unit
+    dayPickerState: PickerState
 ) {
     Column(
         modifier = Modifier.fillMaxWidth()
@@ -183,15 +189,6 @@ internal fun DatePickerContent(
                     textModifier = Modifier.padding(all = 8.dp),
                     textStyle = TextStyle(fontSize = 16.sp)
                 )
-            }
-        }
-        when (outputType) {
-            DateOutputType.PERSIAN -> {
-                onDateSelected("${yearPickerState.selectedItem}${outputSeparator ?: "/"}${monthPickerState.selectedItem}${outputSeparator ?: "/"}${dayPickerState.selectedItem}")
-            }
-
-            DateOutputType.NUMERIC -> {
-                onDateSelected("${yearPickerState.selectedItem}${outputSeparator ?: "/"}${monthPickerState.selectedItem.toNumericMonth()}${outputSeparator ?: "/"}${dayPickerState.selectedItem}")
             }
         }
     }

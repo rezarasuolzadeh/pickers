@@ -149,7 +149,12 @@ class PickersActivity : ComponentActivity() {
                             }
                         }
                     }
-                    OutputBox(output = output)
+                    val displayOutput = if (activePicker == PickerType.DATE && persianDate) {
+                        output.replace("/", "\u200E/\u200E")
+                    } else {
+                        output
+                    }
+                    OutputBox(output = displayOutput)
                     ColorPicker(
                         modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 24.dp)
                     ) { color ->
