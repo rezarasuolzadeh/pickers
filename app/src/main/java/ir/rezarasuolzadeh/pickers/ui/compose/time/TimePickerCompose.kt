@@ -88,8 +88,7 @@ internal fun TimePicker(
 
 private fun timeOptions(initial: Int?, maximum: Int): List<String> {
     val start = initial ?: 0
-    return (start..maximum).map { if (it < 10) "0$it" else it.toString() } +
-        (0 until start).map { it.toString().padStart(2, '0') }
+    return (start..maximum).map { if (it < 10) "0$it" else it.toString() } + (0 until start).map { it.toString().padStart(2, '0') }
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -121,16 +120,6 @@ internal fun TimePickerContent(
         val hourPickerState = rememberPickerState()
         val minutePickerState = rememberPickerState()
         val secondPickerState = rememberPickerState()
-//        Text(
-//            modifier = Modifier
-//                .padding(top = 18.dp)
-//                .fillMaxWidth(),
-//            text = title ?: "انتخاب زمان",
-//            color = titleColor ?: White,
-//            fontFamily = fontFamily ?: FontFamily(Font(resId = R.font.vazir_num)),
-//            fontWeight = FontWeight.Bold,
-//            textAlign = TextAlign.Center
-//        )
         Row(
             modifier = Modifier
                 .fillMaxWidth(),
@@ -281,121 +270,43 @@ internal fun TimePickerContent(
                 }
             }
         }
-//        Box(
-//            modifier = Modifier
-//                .padding(top = 25.dp)
-//                .height(height = 0.5.dp)
-//                .fillMaxWidth()
-//                .background(color = dividerColor ?: White)
-//        )
-//        ConstraintLayout(
-//            modifier = Modifier
-//                .height(height = 50.dp)
-//                .fillMaxWidth()
-//        ) {
-//            val (confirm, cancel, divider) = createRefs()
-//            Box(
-//                modifier = Modifier
-//                    .padding(vertical = 10.dp)
-//                    .height(height = 50.dp)
-//                    .width(width = 0.5.dp)
-//                    .background(color = dividerColor ?: White)
-//                    .constrainAs(ref = divider) {
-//                        start.linkTo(anchor = parent.start)
-//                        end.linkTo(anchor = parent.end)
-//                        bottom.linkTo(anchor = parent.bottom)
-//                        top.linkTo(anchor = parent.top)
-//                    }
-//            )
-//            Box(
-//                modifier = Modifier
-//                    .fillMaxHeight()
-//                    .height(height = 50.dp)
-//                    .constrainAs(ref = confirm) {
-//                        start.linkTo(anchor = parent.start)
-//                        end.linkTo(anchor = cancel.start)
-//                        width = Dimension.fillToConstraints
-//                        bottom.linkTo(anchor = parent.bottom)
-//                        top.linkTo(anchor = parent.top)
-//                    }
-//                    .noRippleClickable {
-//                        onCancel()
-//                    },
-//                contentAlignment = Alignment.Center
-//            ) {
-//                Text(
-//                    modifier = Modifier
-//                        .fillMaxWidth(),
-//                    text = cancelTitle ?: "انصراف",
-//                    color = cancelColor ?: White,
-//                    fontFamily = fontFamily ?: FontFamily(Font(resId = R.font.vazir_num)),
-//                    fontWeight = FontWeight.Bold,
-//                    textAlign = TextAlign.Center
-//                )
-//            }
-//            Box(
-//                modifier = Modifier
-//                    .fillMaxWidth()
-//                    .height(height = 50.dp)
-//                    .constrainAs(ref = cancel) {
-//                        start.linkTo(anchor = confirm.end)
-//                        end.linkTo(anchor = parent.end)
-//                        width = Dimension.fillToConstraints
-//                        bottom.linkTo(anchor = parent.bottom)
-//                        top.linkTo(anchor = parent.top)
-//                    }
-//                    .noRippleClickable {
-                        if (showSeconds) {
-                            if (is12Hour) {
-                                when (outputType) {
-                                    TimeOutputType.PERSIAN -> {
-                                        onTimeSelected("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${secondPickerState.selectedItem}${outputSeparator ?: ":"}${timeType.persianTitle}")
-                                    }
+        if (showSeconds) {
+            if (is12Hour) {
+                when (outputType) {
+                    TimeOutputType.PERSIAN -> {
+                        onTimeSelected("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${secondPickerState.selectedItem}${outputSeparator ?: ":"}${timeType.persianTitle}")
+                    }
 
-                                    TimeOutputType.ENGLISH -> {
-                                        onTimeSelected("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${secondPickerState.selectedItem}${outputSeparator ?: ":"}${timeType.englishTitle}")
-                                    }
+                    TimeOutputType.ENGLISH -> {
+                        onTimeSelected("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${secondPickerState.selectedItem}${outputSeparator ?: ":"}${timeType.englishTitle}")
+                    }
 
-                                    else -> {
-                                        onTimeSelected("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${secondPickerState.selectedItem}${outputSeparator ?: ":"}${timeType.englishTitle}")
-                                    }
-                                }
-                            } else {
-                                onTimeSelected("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${secondPickerState.selectedItem}")
-                            }
-                        } else {
-                            if (is12Hour) {
-                                when (outputType) {
-                                    TimeOutputType.PERSIAN -> {
-                                        onTimeSelected("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${timeType.persianTitle}")
-                                    }
+                    else -> {
+                        onTimeSelected("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${secondPickerState.selectedItem}${outputSeparator ?: ":"}${timeType.englishTitle}")
+                    }
+                }
+            } else {
+                onTimeSelected("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${secondPickerState.selectedItem}")
+            }
+        } else {
+            if (is12Hour) {
+                when (outputType) {
+                    TimeOutputType.PERSIAN -> {
+                        onTimeSelected("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${timeType.persianTitle}")
+                    }
 
-                                    TimeOutputType.ENGLISH -> {
-                                        onTimeSelected("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${timeType.englishTitle}")
-                                    }
+                    TimeOutputType.ENGLISH -> {
+                        onTimeSelected("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${timeType.englishTitle}")
+                    }
 
-                                    else -> {
-                                        onTimeSelected("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${timeType.englishTitle}")
-                                    }
-                                }
-                            } else {
-                                onTimeSelected("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}")
-                            }
-                        }
-//                    },
-//                contentAlignment = Alignment.Center
-//            ) {
-//                Text(
-//                    modifier = Modifier
-//                        .fillMaxWidth(),
-//                    text = confirmTitle ?: "ثبت",
-//                    color = confirmColor ?: White,
-//                    fontFamily = fontFamily ?: FontFamily(Font(resId = R.font.vazir_num)),
-//                    fontWeight = FontWeight.Bold,
-//                    textAlign = TextAlign.Center
-//                )
-//            }
-//        }
+                    else -> {
+                        onTimeSelected("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}${outputSeparator ?: ":"}${timeType.englishTitle}")
+                    }
+                }
+            } else {
+                onTimeSelected("${hourPickerState.selectedItem}${outputSeparator ?: ":"}${minutePickerState.selectedItem}")
+            }
+        }
     }
 }
 
