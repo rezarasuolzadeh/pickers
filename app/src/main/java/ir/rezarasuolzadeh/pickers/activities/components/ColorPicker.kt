@@ -7,14 +7,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Slider
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -26,7 +22,6 @@ import ir.rezarasuolzadeh.pickers.ui.theme.White
 
 /** Lets the user choose a color from a continuous gradient. */
 @Composable
-@OptIn(ExperimentalMaterial3Api::class)
 internal fun ColorPicker(
     modifier: Modifier = Modifier,
     onColorChange: (Color) -> Unit
@@ -36,9 +31,10 @@ internal fun ColorPicker(
         // Give pure white a wider target between the rainbow and grayscale.
         rainbow + listOf(Color.White, Color.White, Color.Gray, Color.Black)
     }
-    var position by rememberSaveable {
-        mutableFloatStateOf((colors.indexOf(Color.White) + colors.lastIndexOf(Color.White)) / 2f)
-    }
+    val sliderState = rememberSliderState(
+        value = (colors.indexOf(Color.White) + colors.lastIndexOf(Color.White)) / 2f,
+        trackRange = 0f..colors.lastIndex.toFloat()
+    )
     val direction = LocalLayoutDirection.current
     val spectrum = remember(direction) {
         Brush.horizontalGradient(
@@ -46,19 +42,18 @@ internal fun ColorPicker(
         )
     }
     Slider(
-        value = position,
+        state = sliderState,
         onValueChange = { value ->
-            position = value
+            sliderState.value = value
             onColorChange(colors.colorAt(value))
         },
-        valueRange = 0f..colors.lastIndex.toFloat(),
         modifier = modifier.fillMaxWidth(),
         thumb = {
             Box(
                 Modifier
                     .size(28.dp)
                     .shadow(3.dp, CircleShape)
-                    .background(colors.colorAt(position), CircleShape)
+                    .background(colors.colorAt(sliderState.value), CircleShape)
                     .border(3.dp, White, CircleShape)
             )
         },
