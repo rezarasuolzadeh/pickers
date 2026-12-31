@@ -72,7 +72,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.compose)
     implementation(libs.coroutines.core)
     implementation(libs.coroutines.android)
-    implementation(libs.coroutines.test)
+    testImplementation(libs.coroutines.test)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
