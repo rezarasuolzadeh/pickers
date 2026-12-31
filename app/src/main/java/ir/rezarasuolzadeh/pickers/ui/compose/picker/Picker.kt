@@ -7,14 +7,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,6 +33,7 @@ import ir.rezarasuolzadeh.pickers.utils.extensions.pixelsToDp
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
+/** Snaps a repeating list to the item in the center of the wheel. */
 @Composable
 internal fun Picker(
     items: List<String>,
@@ -47,27 +50,15 @@ internal fun Picker(
     onItemChanged: (String) -> Unit = {}
 ) {
     val visibleItemsMiddle = visibleItemsCount / 2
-    val listScrollCount = Integer.MAX_VALUE
+    val listScrollCount = Int.MAX_VALUE
     val listScrollMiddle = listScrollCount / 2
     val listStartIndex = listScrollMiddle - listScrollMiddle % items.size - visibleItemsMiddle + startIndex
-    val listState = when (items.size) {
-        31 -> {
-            rememberLazyListState(initialFirstVisibleItemIndex = listStartIndex)
-        }
-        30 -> {
-            rememberLazyListState(initialFirstVisibleItemIndex = listStartIndex)
-        }
-        29 -> {
-            rememberLazyListState(initialFirstVisibleItemIndex = listStartIndex)
-        }
-        else -> {
-            rememberLazyListState(initialFirstVisibleItemIndex = listStartIndex)
-        }
-    }
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = listStartIndex)
+    val notifySelection by rememberUpdatedState(onItemChanged)
     val flingBehavior = rememberSnapFlingBehavior(lazyListState = listState)
     val itemHeightPixels = remember { mutableIntStateOf(value = 0) }
     val itemHeightDp = pixelsToDp(pixels = itemHeightPixels.intValue)
-    val fadingEdgeGradient = remember {
+    val fadingEdgeGradient = remember(itemColor) {
         Brush.verticalGradient(
             0f to Color.Transparent,
             0.5f to itemColor,
@@ -75,14 +66,10 @@ internal fun Picker(
         )
     }
 
-    /**
-     * get the item in specific index from items list.
-     */
-    fun getItem(index: Int): String {
-        return items[index % items.size]
-    }
+    /** Maps a scroll position back to the repeating list. */
+    fun getItem(index: Int): String = items[index % items.size]
 
-    LaunchedEffect(items) {
+    LaunchedEffect(items, listState, state, visibleItemsMiddle) {
         snapshotFlow { listState.firstVisibleItemIndex }
             .map { index ->
                 getItem(index = index + visibleItemsMiddle)
@@ -90,7 +77,7 @@ internal fun Picker(
             .distinctUntilChanged()
             .collect { item ->
                 state.selectedItem = item
-                onItemChanged(item)
+                notifySelection(item)
             }
     }
 
@@ -124,11 +111,11 @@ internal fun Picker(
             }
         }
         if (showDivider) {
-            Divider(
+            HorizontalDivider(
                 color = dividerColor,
                 modifier = Modifier.offset(y = itemHeightDp * visibleItemsMiddle)
             )
-            Divider(
+            HorizontalDivider(
                 color = dividerColor,
                 modifier = Modifier.offset(y = itemHeightDp * (visibleItemsMiddle + 1))
             )

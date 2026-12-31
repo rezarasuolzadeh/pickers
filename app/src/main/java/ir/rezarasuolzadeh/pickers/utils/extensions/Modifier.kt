@@ -11,9 +11,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 
-/**
- * set fading for edge of component with set on it's modifier.
- */
+/** Fades the edges of the wheel with a gradient mask. */
 internal fun Modifier.fadingEdge(brush: Brush) = this
     .graphicsLayer(
         compositingStrategy = CompositingStrategy.Offscreen
@@ -26,14 +24,11 @@ internal fun Modifier.fadingEdge(brush: Brush) = this
         )
     }
 
-/**
- * set no ripple effect clickable on Modifier value.
- */
+/** Handles taps without showing a ripple. */
 internal fun Modifier.noRippleClickable(onClick: () -> Unit): Modifier = composed {
     this.clickable(
         indication = null,
-        interactionSource = remember { MutableInteractionSource() }
-    ) {
-        onClick()
-    }
+        interactionSource = remember { MutableInteractionSource() },
+        onClick = onClick
+    )
 }
