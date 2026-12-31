@@ -1,5 +1,5 @@
 plugins {
-    alias(libs.plugins.androidApplication)
+    alias(libs.plugins.androidLibrary)
     alias(libs.plugins.compose.compiler)
     id("maven-publish")
 }
@@ -40,6 +40,10 @@ android {
         compose = true
     }
 
+    publishing {
+        singleVariant("release")
+    }
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -47,18 +51,18 @@ android {
     }
 }
 
-//publishing {
-//    publications {
-//        create<MavenPublication>("release") {
-//            groupId = "com.github.rezarasuolzadeh"
-//            artifactId = "pickers"
-//            version = "1.2.17"
-//            afterEvaluate {
-//                from(components["release"])
-//            }
-//        }
-//    }
-//}
+publishing {
+    publications {
+        create<MavenPublication>("release") {
+            groupId = "com.github.rezarasuolzadeh"
+            artifactId = "pickers"
+            version = "1.2.21"
+            afterEvaluate {
+                from(components["release"])
+            }
+        }
+    }
+}
 
 dependencies {
     implementation(libs.androidx.core.ktx)

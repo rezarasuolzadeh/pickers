@@ -14,12 +14,7 @@
         <activity
             android:name=".activities.PickersActivity"
             android:theme="@style/Theme.Pickers.Launch"
-            android:exported="true" >
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            android:exported="true" />
     </application>
 
 </manifest>
