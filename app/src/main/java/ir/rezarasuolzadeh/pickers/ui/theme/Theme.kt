@@ -26,6 +26,7 @@ private val LightColorScheme = lightColorScheme(
     tertiary = Pink40
 )
 
+/** Applies the app colors and typography. */
 @Composable
 fun PickersTheme(
     darkTheme: Boolean = false,
@@ -45,19 +46,25 @@ fun PickersTheme(
         else -> LightColorScheme
     }
 
-    val view = LocalView.current
-
-    if (!view.isInEditMode) {
-        SideEffect {
-            val window = (view.context as Activity).window
-            window.statusBarColor = colorScheme.primary.toArgb()
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = darkTheme
-        }
-    }
+    UpdateStatusBar(colorScheme.primary.toArgb(), darkTheme)
 
     MaterialTheme(
         colorScheme = colorScheme,
         typography = Typography,
         content = content
     )
+}
+
+/** Matches the status bar to the current theme outside previews. */
+@Composable
+private fun UpdateStatusBar(color: Int, darkTheme: Boolean) {
+    val view = LocalView.current
+
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as Activity).window
+            window.statusBarColor = color
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = darkTheme
+        }
+    }
 }

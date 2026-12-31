@@ -1,5 +1,6 @@
 package ir.rezarasuolzadeh.pickers.utils.enums
 
+/** Lists Persian months in calendar order. */
 enum class MonthType(val title: String) {
     FARVARDIN(title = "فروردین"),
     ORDIBEHESHT(title = "اردیبهشت"),

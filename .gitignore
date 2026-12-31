@@ -1,7 +1,9 @@
 *.iml
 .gradle
+.kotlin/
 /local.properties
 /.idea/caches
+/.idea/deviceManager.xml
 /.idea/libraries
 /.idea/modules.xml
 /.idea/workspace.xml

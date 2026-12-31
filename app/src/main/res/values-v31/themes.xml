@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Pickers.Launch" parent="Theme.Pickers.LaunchBase">
+        <item name="android:windowBackground">@color/picker_blue</item>
+        <item name="android:windowSplashScreenBackground">@color/picker_blue</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+    </style>
+</resources>
