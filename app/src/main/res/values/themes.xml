@@ -12,4 +12,18 @@
         <item name="android:enforceNavigationBarContrast" tools:targetApi="q">false</item>
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
     </style>
+    <!-- The launch window must be opaque even though the picker theme is translucent. -->
+    <style name="Theme.Pickers.LaunchBase" parent="Theme.Pickers">
+        <item name="android:windowIsTranslucent">false</item>
+        <item name="android:windowTranslucentStatus">false</item>
+        <item name="android:windowTranslucentNavigation">false</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
+        <item name="android:statusBarColor">@color/picker_blue</item>
+        <item name="android:navigationBarColor">@color/picker_blue</item>
+    </style>
+
+    <style name="Theme.Pickers.Launch" parent="Theme.Pickers.LaunchBase">
+        <item name="android:windowBackground">@drawable/picker_splash</item>
+    </style>
 </resources>

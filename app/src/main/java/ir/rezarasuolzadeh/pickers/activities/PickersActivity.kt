@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import ir.rezarasuolzadeh.pickers.R
 import ir.rezarasuolzadeh.pickers.activities.components.PickersScreen
 import ir.rezarasuolzadeh.pickers.ui.theme.PickersTheme
 
@@ -15,6 +16,7 @@ class PickersActivity : ComponentActivity() {
 
     /** Sets up the system bars and opens the picker screen. */
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(R.style.Theme_Pickers)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.light(
